@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daftar Booking Dhea Makeupartist 2027</title>
+<style>
+  :root { --sage:#2f4f42; --cream:#faf8f5; --gold:#c5a46d; --ink:#26302b; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--cream); color:var(--ink); }
+  header { background:var(--sage); color:#fff; padding:16px; border-bottom:3px solid var(--gold); }
+  main { max-width:900px; margin:0 auto; padding:16px; display:grid; gap:16px; }
+  .card { background:#fff; border:1px solid #e3ddd2; border-radius:12px; padding:14px; }
+  textarea, input, select { width:100%; box-sizing:border-box; padding:10px; border:1px solid #cfc7b8; border-radius:8px; margin-top:6px; }
+  .row { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+  button { background:var(--sage); color:#fff; border:0; border-radius:8px; padding:10px 14px; cursor:pointer; font-weight:600; }
+  button.gold { background:var(--gold); color:#1f2421; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .note { border-left:4px solid var(--gold); padding:10px 12px; background:#fcfbf9; border-radius:8px; margin-top:8px; }
+  @media print { .no-print { display:none; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header>
+  <strong>DAFTAR BOOKING DHEA MAKEUPARTIST 2027</strong>
+  <div style="font-size:13px;opacity:.9">@dhea.makeupartist â¢ Notes &amp; Backup Drive</div>
+</header>
+<main>
+  <section class="card no-print">
+    <strong>Magic Paste (Tempel Chat WhatsApp)</strong>
+    <textarea id="magicText" rows="3" placeholder="Contoh: Nama: Rina | Alamat: Blitar | Acara: Wisuda | Paket: Flawless | Total: 500000 | DP: 200000 | Catatan: soft glam"></textarea>
+    <div class="actions">
+      <button type="button" class="gold" onclick="parseMagic()">Proses Magic Paste</button>
+      <button type="button" onclick="window.print()">Cetak / PDF Landscape</button>
+    </div>
+  </section>
+
+  <section class="card no-print">
+    <strong>Booking Baru</strong>
+    <div class="row">
+      <input id="nama" placeholder="Nama Klien" />
+      <input id="alamat" placeholder="Alamat / Lokasi" />
+      <input id="acara" placeholder="Acara" />
+      <input id="paket" placeholder="Paket" />
+      <input id="tanggal" type="date" value="2027-01-10" />
+      <input id="total" type="number" placeholder="Total Harga" />
+      <input id="dp" type="number" placeholder="DP" />
+    </div>
+    <textarea id="catatan" rows="2" placeholder="Catatan bebas / request klien"></textarea>
+    <div class="actions">
+      <button type="button" onclick="saveBooking()">Simpan Booking</button>
+      <input id="gasUrl" placeholder="URL Google Apps Script Web App (opsional)" style="max-width:420px;margin-top:0" />
+      <button type="button" onclick="backupDrive()">Backup ke Drive</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <strong>Daftar Catatan 2027</strong>
+      <span id="summary">0 job â¢ Total Rp 0 â¢ Sisa Rp 0</span>
+    </div>
+    <div id="list"></div>
+  </section>
+</main>
+<script>
+const KEY = "dhea_mua_2027_bookings";
+const GAS_KEY = "dhea_mua_2027_gas_url";
+const getData = () => JSON.parse(localStorage.getItem(KEY) || "[]");
+const setData = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+document.getElementById("gasUrl").value = localStorage.getItem(GAS_KEY) || "";
+
+function parseMagic() {
+  const t = document.getElementById("magicText").value;
+  const pick = (k) => (t.match(new RegExp(k + "\\s*:\\s*([^|\\n]+)", "i")) || [,""])[1].trim();
+  const num = (v) => Number(String(v).replace(/\D/g, "")) || 0;
+  if (pick("nama")) nama.value = pick("nama");
+  if (pick("alamat")) alamat.value = pick("alamat");
+  if (pick("acara")) acara.value = pick("acara");
+  if (pick("paket")) paket.value = pick("paket");
+  if (pick("total")) total.value = num(pick("total"));
+  if (pick("dp")) dp.value = num(pick("dp"));
+  catatan.value = pick("catatan") || t.trim();
+}
+
+function saveBooking() {
+  const tot = Number(total.value) || 0;
+  const dpVal = Number(dp.value) || 0;
+  const item = {
+    id: Date.now(),
+    tanggal: tanggal.value || "2027-01-01",
+    nama: nama.value.trim(),
+    alamat: alamat.value.trim(),
+    acara: acara.value.trim(),
+    paket: paket.value.trim(),
+    total: tot,
+    dp: dpVal,
+    sisa: Math.max(tot - dpVal, 0),
+    catatan: catatan.value.trim()
+  };
+  if (!item.nama) return alert("Isi nama klien dulu.");
+  const data = getData();
+  data.unshift(item);
+  setData(data);
+  render();
+}
+
+async function backupDrive() {
+  const url = document.getElementById("gasUrl").value.trim();
+  localStorage.setItem(GAS_KEY, url);
+  if (!url) return alert("Masukkan URL Web App Google Apps Script dulu.");
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ exportedAt: new Date().toISOString(), bookings: getData() })
+  });
+  alert(res.ok ? "Backup terkirim ke Apps Script." : "Gagal mengirim backup.");
+}
+
+function render() {
+  const data = getData();
+  const tot = data.reduce((a, b) => a + b.total, 0);
+  const sisa = data.reduce((a, b) => a + b.sisa, 0);
+  summary.textContent = `${data.length} job â¢ Total Rp ${tot.toLocaleString("id-ID")} â¢ Sisa Rp ${sisa.toLocaleString("id-ID")}`;
+  list.innerHTML = data.map(x => `
+    <div class="note">
+      <strong>${x.nama}</strong> (${x.tanggal}) â ${x.acara || "-"} | Paket: ${x.paket || "-"}<br/>
+      Alamat: ${x.alamat || "-"}<br/>
+      Total: Rp ${x.total.toLocaleString("id-ID")} | DP: Rp ${x.dp.toLocaleString("id-ID")} | <b>Sisa: Rp ${x.sisa.toLocaleString("id-ID")}</b><br/>
+      <small>${x.catatan || ""}</small>
+    </div>
+  `).join("") || "<p>Belum ada booking tersimpan.</p>";
+}
+render();
+</script>
+</body>
+</html>
